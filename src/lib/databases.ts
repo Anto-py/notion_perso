@@ -48,13 +48,13 @@ function sameValues(a: Values, b: Values): boolean {
   return keys.length === Object.keys(b).length && keys.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]));
 }
 
-// Clé qui place une entrée après toutes celles de la base, corbeille comprise.
-export async function keyAfterLast(tx: Pick<Tx, "select">, dbId: string): Promise<string> {
-  const [{ last }] = await tx
-    .select({ last: sql<string | null>`max(${pages.manualOrder})` })
+// Clé qui place une entrée avant toutes celles de la base, corbeille comprise.
+export async function keyBeforeFirst(tx: Pick<Tx, "select">, dbId: string): Promise<string> {
+  const [{ first }] = await tx
+    .select({ first: sql<string | null>`min(${pages.manualOrder})` })
     .from(pages)
     .where(eq(pages.dbId, dbId));
-  return keyBetween(isOrderKey(last) ? last : null, null);
+  return keyBetween(null, isOrderKey(first) ? first : null);
 }
 
 async function lockDatabase(tx: Tx, id: string): Promise<DbConfig | null> {
@@ -486,7 +486,7 @@ export async function createEntry(
         .where(eq(pages.id, dbId));
     }
     const values = normalizeValues(properties, raw);
-    const manualOrder = await keyAfterLast(tx, dbId);
+    const manualOrder = await keyBeforeFirst(tx, dbId);
     const body = init.body?.length ? appendAtEnd(null, init.body) : undefined;
     const id = newId("pg");
     await tx.insert(pages).values({
@@ -543,7 +543,7 @@ export async function moveEntry(id: string, targetDbId: string): Promise<Outcome
     if (cited.size > 0) {
       for (const [entryId, ref] of await resolveRefs(cited, tx)) titles.set(entryId, ref.title);
     }
-    const manualOrder = await keyAfterLast(tx, targetDbId);
+    const manualOrder = await keyBeforeFirst(tx, targetDbId);
     const [targetMeta] = await tx.select({ isInbox: pages.isInbox }).from(pages).where(eq(pages.id, targetDbId));
 
     const patch: Partial<typeof pages.$inferInsert> = {

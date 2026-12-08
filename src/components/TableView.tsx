@@ -221,6 +221,14 @@ export function TableView({
       }}
     >
       <div className="table-block">
+        <div className="table-bar">
+          <button type="button" className="ghost add-entry" onClick={onCreate}>
+            + Nouvelle entrée
+          </button>
+          {!canReorderEntries && entries.length > 1 && (
+            <span className="hint">La vue est triée : retirez le tri pour déplacer les lignes.</span>
+          )}
+        </div>
         <div className={wrapClass}>
           <table
             ref={tableRef}
@@ -299,14 +307,6 @@ export function TableView({
               </tr>
             </tfoot>
           </table>
-        </div>
-        <div className="table-foot">
-          <button type="button" className="ghost add-entry" onClick={onCreate}>
-            + Nouvelle entrée
-          </button>
-          {!canReorderEntries && entries.length > 1 && (
-            <span className="hint">La vue est triée : retirez le tri pour déplacer les lignes.</span>
-          )}
         </div>
       </div>
       <DragOverlay dropAnimation={null}>

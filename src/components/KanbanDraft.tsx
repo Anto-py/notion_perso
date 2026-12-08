@@ -1,5 +1,5 @@
 "use client";
-// Carte-brouillon d'une colonne Kanban : le « + » l'ouvre en bas de colonne,
+// Carte-brouillon d'une colonne Kanban : le « + » l'ouvre en haut de colonne,
 // là où l'entrée sera rangée, et le titre s'écrit directement, sans passer par
 // la page. Entrée ou perte du focus crée l'entrée (un titre vide ferme sans
 // rien créer), Échap annule. Si la création échoue, le brouillon reste ouvert

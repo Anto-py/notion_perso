@@ -21,6 +21,9 @@ type Props = {
 export function GalleryView({ properties, entries, filtered, onCreate, cardSize, showTitle }: Props) {
   return (
     <div className={`gallery-view gallery-${cardSize}`}>
+      <button type="button" className="ghost add-entry" onClick={onCreate}>
+        + Nouvelle entrée
+      </button>
       <ul className="gallery-grid">
         {entries.map((entry) => {
           const image = cardImage(entry);
@@ -63,9 +66,6 @@ export function GalleryView({ properties, entries, filtered, onCreate, cardSize,
         })}
       </ul>
       {entries.length === 0 && filtered && <p className="hint">Aucune entrée ne correspond aux filtres.</p>}
-      <button type="button" className="ghost add-entry" onClick={onCreate}>
-        + Nouvelle entrée
-      </button>
     </div>
   );
 }

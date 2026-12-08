@@ -13,6 +13,9 @@ type Props = { properties: Property[]; entries: EntryRow[]; filtered: boolean; o
 export function ListView({ properties, entries, filtered, onCreate }: Props) {
   return (
     <div className="list-view">
+      <button type="button" className="ghost add-entry" onClick={onCreate}>
+        + Nouvelle entrée
+      </button>
       <ul>
         {entries.map((entry) => {
           // Une valeur vide ne prend pas de place ; une case non cochée non plus.
@@ -42,9 +45,6 @@ export function ListView({ properties, entries, filtered, onCreate }: Props) {
         })}
       </ul>
       {entries.length === 0 && filtered && <p className="hint">Aucune entrée ne correspond aux filtres.</p>}
-      <button type="button" className="ghost add-entry" onClick={onCreate}>
-        + Nouvelle entrée
-      </button>
     </div>
   );
 }

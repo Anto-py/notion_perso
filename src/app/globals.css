@@ -1399,10 +1399,16 @@ button.control-fold:hover {
   width: 100%;
 }
 
-.table-foot {
+.table-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.table-bar .add-entry {
+  margin-bottom: 0;
 }
 
 /* Figeage : l'en-tête et la première colonne restent en place dans le cadre
@@ -1738,7 +1744,7 @@ body.sidebar-resizing {
 }
 
 .add-entry {
-  margin-top: 0.25rem;
+  margin-bottom: 0.45rem;
   color: var(--ink-soft);
 }
 

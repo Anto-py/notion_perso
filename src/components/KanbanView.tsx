@@ -280,7 +280,7 @@ function BoardColumn({ column, groupProp, properties, hint, collapsed, onCreate,
   const key = columnKey(column);
   const drop = useDroppable({ id: COLUMN_PREFIX + key });
   const drag = useDraggable({ id: MOVE_PREFIX + key });
-  // « + » ouvre une carte-brouillon en bas de colonne, là où l'entrée naîtra.
+  // « + » ouvre une carte-brouillon en haut de colonne, là où l'entrée naîtra.
   const [drafting, setDrafting] = useState(false);
   const create = () => setDrafting(true);
   const submit = (title: string) => onCreate(column.value === null ? {} : { [groupProp.id]: column.value }, title);
@@ -343,6 +343,7 @@ function BoardColumn({ column, groupProp, properties, hint, collapsed, onCreate,
         </div>
       ) : (
         <div className="board-cards">
+          {drafting && <KanbanDraft onSubmit={submit} onClose={() => setDrafting(false)} />}
           {column.entries.map((entry) => (
             <KanbanCard
               key={entry.id}
@@ -353,7 +354,6 @@ function BoardColumn({ column, groupProp, properties, hint, collapsed, onCreate,
               onRename={onRename}
             />
           ))}
-          {drafting && <KanbanDraft onSubmit={submit} onClose={() => setDrafting(false)} />}
         </div>
       )}
     </section>
