@@ -102,9 +102,30 @@
   transform: scale(-1);
 }
 
+/* Lien vers le site d'Antonin, dans la bande libre entre les deux coins. */
+.vitrine .vitrine-site {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.1rem 4.75rem 0;
+  line-height: 1.6;
+}
+
+.vitrine .vitrine-site a {
+  color: var(--retro-teal);
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-underline-offset: 0.25em;
+}
+
+.vitrine .vitrine-site a:hover {
+  color: var(--retro-teal-sombre);
+}
+
 .vitrine .public-main {
   max-width: 80rem;
-  padding: 3.5rem 4.5rem 2rem;
+  padding: 0.9rem 4.5rem 2rem;
 }
 
 .vitrine .public-cover {
@@ -1004,8 +1025,12 @@
     --v-coin: 34px;
   }
 
+  .vitrine .vitrine-site {
+    padding: 0.7rem 3.25rem 0;
+  }
+
   .vitrine .public-main {
-    padding: 2.75rem 1rem 1.5rem;
+    padding: 0.7rem 1rem 1.5rem;
   }
 
   .vitrine .vitrine-propose-line {

@@ -2,7 +2,8 @@
 // activée dans « Partager », lue en direct à chaque visite. L'état de
 // l'adresse (filtres, coups de cœur) est appliqué dès le rendu serveur :
 // rangées et grille se lisent sans JavaScript, un lien partagé s'ouvre sans
-// clignotement. Jamais indexée (robots ici, X-Robots-Tag dans next.config).
+// clignotement. Indexable sans paramètre ; filtres et fiches ne le sont pas
+// (X-Robots-Tag dans next.config).
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -14,6 +15,7 @@ import { VitrineCorners } from "@/components/vitrine/VitrineCorner";
 import { VitrineFond } from "@/components/vitrine/VitrineRoot";
 import { VitrineWelcome } from "@/components/vitrine/VitrineWelcome";
 import { renderHtml } from "@/lib/blocks";
+import { AUTHOR_NAME, SITE_URL } from "@/lib/branding";
 import { faviconHref } from "@/lib/icons";
 import { SEARCH_MIN_LENGTH } from "@/lib/search";
 import { parseVitrineState, vitrineRenderOptions, type VitrineState } from "@/lib/vitrine";
@@ -23,16 +25,14 @@ import type { VitrineSearch } from "@/lib/vitrine_search";
 
 type SearchParams = PageProps<"/veille">["searchParams"];
 
-const ROBOTS = { index: false, follow: false };
-
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const [vitrine, site] = await Promise.all([loadVitrine(), siteName()]);
-  if (!vitrine) return { title: `Contenu indisponible · ${site}`, robots: ROBOTS };
+  if (!vitrine) return { title: `Contenu indisponible · ${site}`, robots: { index: false, follow: false } };
   return {
     title: `${vitrine.base.title || "Sans titre"} · ${site}`,
+    description: `Veille d'outils numériques pour l'enseignement, par ${site} : des ressources triées par domaine, niveau, prix et type, avec des notes d'usage.`,
     icons: { icon: faviconHref(vitrine.base.icon, "database") },
-    robots: ROBOTS,
   };
 }
 
@@ -60,6 +60,9 @@ async function VitrinePage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="public">
       <VitrineCorners />
+      <header className="vitrine-site">
+        <a href={SITE_URL}>← Le site d&apos;{AUTHOR_NAME}</a>
+      </header>
       <main className="public-main">
         {vitrine && state ? (
           <VitrineContent vitrine={vitrine} state={state} search={search} missingFiche={resolved?.missing ?? false} />

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { VITRINE_PARAMS } from "./src/lib/vitrine_params";
 
 const nextConfig: NextConfig = {
   // Image de production : un serveur autonome, sans node_modules complet
@@ -17,12 +18,14 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         ],
       },
-      // La vitrine n'est jamais indexée. Ses métadonnées arrivent en flux à la
-      // fin du <body> (rendu dynamique) : l'en-tête ne dépend pas de ce flux.
-      {
+      // Seule /veille est indexable : ses filtres et ses fiches montrent le même
+      // contenu à des centaines d'adresses. Un en-tête, parce que les
+      // métadonnées arrivent en flux à la fin du <body> (rendu dynamique).
+      ...VITRINE_PARAMS.map((key) => ({
         source: "/veille",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
+        has: [{ type: "query" as const, key }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })),
     ];
   },
 };

@@ -4,7 +4,7 @@
 // sauvegarde, qui lui donne seulement une autre source de données.
 import type { Metadata } from "next";
 import { cache } from "react";
-import { AUTHOR_NAME, CV_URL } from "@/lib/branding";
+import { AUTHOR_NAME, SITE_URL } from "@/lib/branding";
 import { safeHref } from "@/lib/blocks";
 import { linksForValues, listEntries } from "@/lib/databases";
 import { faviconHref } from "@/lib/icons";
@@ -53,7 +53,7 @@ export async function PublicPage({ params }: { params: PublicParams }) {
     <div className="public">
       <header className="public-header">
         {found ? (
-          <a href={CV_URL} className="public-site" target="_blank" rel="noopener noreferrer">
+          <a href={SITE_URL} className="public-site" target="_blank" rel="noopener noreferrer">
             {site}
           </a>
         ) : (
@@ -111,7 +111,7 @@ export async function PublicFooter() {
       </span>
       <p>
         Made by{" "}
-        <a href={CV_URL} target="_blank" rel="noopener noreferrer">
+        <a href={SITE_URL} target="_blank" rel="noopener noreferrer">
           {AUTHOR_NAME}
         </a>
         {linkedin ? (
