@@ -18,6 +18,8 @@ export type ShareNode = {
   closed: boolean;
   // Non nul seulement si la page est publiée.
   publicId: string | null;
+  // Case « Visible dans les moteurs de recherche » de la page publiée.
+  indexable: boolean;
   title: string;
   icon: string | null;
   // Cibles des liens du corps dans l'ordre du texte : blocs subpage (liens ou
@@ -76,6 +78,26 @@ export function publicationOf(graph: ShareGraph, id: string): { publicId: string
     node = up ? graph.get(up) : undefined;
   }
   return null;
+}
+
+// La page, lue sous l'adresse de cette publication, s'ouvre-t-elle aux moteurs
+// de recherche ? Oui si la page publiée est cochée et que c'est bien elle qui
+// la rend lisible. Une page publiée à part a sa propre adresse et sa propre
+// case ; une base ouverte par une vue liée n'a jamais été publiée.
+export function indexableUnder(graph: ShareGraph, rootId: string, id: string): boolean {
+  return graph.get(rootId)?.indexable === true && publicationOf(graph, id)?.rootId === rootId;
+}
+
+const DESCRIPTION_MAX = 155;
+
+// Début du texte d'une page, coupé entre deux mots : la description que les
+// moteurs montrent sous le titre. null pour une page sans texte.
+export function pageDescription(text: string): string | null {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= DESCRIPTION_MAX) return flat || null;
+  const cut = flat.slice(0, DESCRIPTION_MAX);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, "")}…`;
 }
 
 // Pages publiées rangées sous la page (elle exclue) : l'exclusion leur est

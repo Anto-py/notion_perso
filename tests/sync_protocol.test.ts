@@ -41,6 +41,7 @@ function page(over: Partial<SyncPage> = {}): SyncPage {
     publicId: null,
     shareIncludeSubpages: true,
     shareClosed: false,
+    shareIndexable: false,
     createdAt: T0,
     updatedAt: T0,
     trashedAt: null,
@@ -120,6 +121,13 @@ describe("parsePush", () => {
     void _dropped;
     void _root;
     void _closed;
+    const items = parsePush({ items: [pushPage(page({ title: "Mac" }), 3, old as SyncPage)] });
+    expect(Array.isArray(items) && items[0].kind === "page" && "base" in items[0] && items[0].base).toEqual(page());
+  });
+
+  it("lit un instantané antérieur à shareIndexable comme une page hors des moteurs", () => {
+    const { shareIndexable: _dropped, ...old } = page();
+    void _dropped;
     const items = parsePush({ items: [pushPage(page({ title: "Mac" }), 3, old as SyncPage)] });
     expect(Array.isArray(items) && items[0].kind === "page" && "base" in items[0] && items[0].base).toEqual(page());
   });

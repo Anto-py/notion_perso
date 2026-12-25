@@ -124,6 +124,9 @@ export const pages = pgTable(
     // et ce qui descend d'elle sortent du partage de leurs ancêtres publiés.
     // Exclusif de share_enabled, la page comme ses descendantes.
     shareClosed: boolean("share_closed").notNull().default(false),
+    // Case « Visible dans les moteurs de recherche » d'une page publiée :
+    // partager un lien n'est pas vouloir paraître dans Google, d'où le défaut.
+    shareIndexable: boolean("share_indexable").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

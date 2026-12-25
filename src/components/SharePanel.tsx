@@ -28,7 +28,7 @@ type Named = { id: string; title: string } | null;
 type PrivateLink = { row: TreeRow; path: string[]; excluded: boolean };
 type OpenedBase = { row: TreeRow; path: string[]; host: { id: string; title: string } };
 type Opener = { host: { id: string; title: string }; root: { id: string; title: string } };
-type State = { isBase: boolean; closedBy: Named; sharedBy: Named; privateLinks: PrivateLink[]; openedBases: OpenedBase[]; openedBy: Opener[] };
+type State = { isBase: boolean; indexable: boolean; closedBy: Named; sharedBy: Named; privateLinks: PrivateLink[]; openedBases: OpenedBase[]; openedBy: Opener[] };
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const quoted = (title: string) => `« ${title || "Sans titre"} »`;
@@ -36,6 +36,7 @@ const quoted = (title: string) => `« ${title || "Sans titre"} »`;
 function parseState(data: Record<string, unknown>): State {
   return {
     isBase: data.type === "database",
+    indexable: data.indexable === true,
     closedBy: (data.closedBy as Named) ?? null,
     sharedBy: (data.sharedBy as Named) ?? null,
     privateLinks: list<PrivateLink>(data.privateLinks),
@@ -161,6 +162,8 @@ export function SharePanel({ pageId, initialPublicId, initialClosed, siteOrigin 
   const openedBases = state?.openedBases ?? [];
   const openedBy = state?.openedBy ?? [];
   const isBase = state?.isBase ?? false;
+  const indexable = state?.indexable ?? false;
+  const scope = isBase ? "cette base et ses entrées" : "cette page et ses sous-pages";
   const sharer = `« ${sharedBy?.title || "Sans titre"} »`;
 
   return (
@@ -197,6 +200,20 @@ export function SharePanel({ pageId, initialPublicId, initialClosed, siteOrigin 
                       Copier le lien
                     </button>
                   </div>
+                  <label className="share-switch">
+                    <input
+                      type="checkbox"
+                      checked={indexable}
+                      disabled={busy || !state}
+                      onChange={(event) => act(`/api/share/${pageId}`, "PATCH", { indexable: event.target.checked })}
+                    />
+                    Visible dans les moteurs de recherche
+                  </label>
+                  <p className="hint">
+                    {indexable
+                      ? `Google et les autres moteurs peuvent proposer ${scope}. Décocher les en retire à leur prochain passage.`
+                      : `Les moteurs ont pour consigne d'ignorer ${scope} : seul le lien y mène.`}
+                  </p>
                   <button type="button" className="danger" disabled={busy} onClick={unpublish}>
                     Dépublier
                   </button>

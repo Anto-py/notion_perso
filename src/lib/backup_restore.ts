@@ -116,6 +116,7 @@ export async function recoverFromBackup(id: string, subtree: boolean): Promise<R
         publicId: row.publicId,
         shareIncludeSubpages: row.shareIncludeSubpages,
         shareClosed: row.shareClosed,
+        shareIndexable: row.shareIndexable,
         trashedAt: now,
       });
     }

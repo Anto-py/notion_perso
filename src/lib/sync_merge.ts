@@ -37,6 +37,7 @@ export type SyncPage = {
   publicId: string | null;
   shareIncludeSubpages: boolean;
   shareClosed: boolean;
+  shareIndexable: boolean;
   createdAt: string;
   updatedAt: string;
   trashedAt: string | null;
@@ -67,8 +68,9 @@ const FIELD_GROUPS: (keyof SyncPage)[][] = [
   ["isInbox"],
   ["isBasesRoot"],
   ["rootException"],
-  // Publier et fermer s'excluent : ils voyagent ensemble.
-  ["shareEnabled", "publicId", "shareIncludeSubpages", "shareClosed"],
+  // Publier et fermer s'excluent, et la case des moteurs ne vaut que pour une
+  // page publiée : ils voyagent ensemble.
+  ["shareEnabled", "publicId", "shareIncludeSubpages", "shareClosed", "shareIndexable"],
 ];
 // moveEntry réécrit ces quatre champs d'un seul geste : quand les deux côtés
 // ne désignent plus la même base, ils suivent ensemble le côté qui a déplacé.

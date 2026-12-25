@@ -2,10 +2,10 @@
 // La réponse donne le chemin public ; l'adresse complète se compose dans le
 // navigateur.
 import { fail, readJson, requirePage } from "@/lib/api";
-import { publishPage, setShareClosed, shareState, unpublishPage } from "@/lib/publication_query";
+import { publishPage, setShareClosed, setShareIndexable, shareState, unpublishPage } from "@/lib/publication_query";
 
-// GET : état du panneau → { type, publicId, closed, closedBy, sharedBy,
-// privateLinks, openedBases, openedBy }.
+// GET : état du panneau → { type, publicId, indexable, closed, closedBy,
+// sharedBy, privateLinks, openedBases, openedBy }.
 export async function GET(_request: Request, ctx: RouteContext<"/api/share/[id]">) {
   const { id } = await ctx.params;
   const found = await requirePage(id, "read");
@@ -25,13 +25,17 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/share/[id]
 
 // PATCH { closed } : pose ou retire l'exclusion du partage des ancêtres ; 409
 // pour une page publiée ou qui porte une page publiée dessous.
+// PATCH { indexable } : ouvre ou ferme une page publiée aux moteurs de
+// recherche ; 409 si elle n'est pas publiée.
 export async function PATCH(request: Request, ctx: RouteContext<"/api/share/[id]">) {
   const { id } = await ctx.params;
   const found = await requirePage(id, "write");
   if (found instanceof Response) return found;
   const body = await readJson(request);
-  if (!body || typeof body.closed !== "boolean") return fail(400, "Corps { closed } attendu");
-  const outcome = await setShareClosed(found.page, body.closed);
+  const { closed, indexable } = body ?? {};
+  if ((typeof closed === "boolean") === (typeof indexable === "boolean")) return fail(400, "Corps { closed } ou { indexable } attendu");
+  const outcome =
+    typeof indexable === "boolean" ? await setShareIndexable(found.page, indexable) : await setShareClosed(found.page, closed === true);
   return outcome.ok ? Response.json({ ok: true }) : fail(outcome.status, outcome.error);
 }
 

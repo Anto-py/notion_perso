@@ -9,6 +9,7 @@ const node = (id: string, extra: Partial<ShareNode> = {}): ShareNode => ({
   dbId: null,
   closed: false,
   publicId: null,
+  indexable: false,
   title: id,
   icon: null,
   links: [],

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   closedBy,
   crumbTrail,
+  indexableUnder,
   linkTargets,
+  pageDescription,
   openedBases,
   openersOf,
   privateTargets,
@@ -17,7 +19,7 @@ import {
 } from "@/lib/publication";
 
 function node(id: string, extra: Partial<ShareNode> = {}): ShareNode {
-  return { id, type: "page", parentId: null, dbId: null, closed: false, publicId: null, title: id, icon: null, links: [], opens: [], ...extra };
+  return { id, type: "page", parentId: null, dbId: null, closed: false, publicId: null, indexable: false, title: id, icon: null, links: [], opens: [], ...extra };
 }
 
 function graphOf(...nodes: ShareNode[]): Map<string, ShareNode> {
@@ -85,6 +87,56 @@ describe("shareReach", () => {
     expect(shareReach(graph, "absente").size).toBe(0);
     const loop = graphOf(node("a", { parentId: "b", publicId: "pa", links: ["b"] }), node("b", { parentId: "a" }));
     expect([...shareReach(loop, "a").keys()]).toEqual(["a", "b"]);
+  });
+});
+
+describe("indexableUnder", () => {
+  const veille = node("veille", { publicId: "pubV", indexable: true });
+  const site = graphOf(
+    node("root", { publicId: "pub", indexable: true, links: ["veille", "base"], opens: ["base"] }),
+    node("sub", { parentId: "root" }),
+    node("part", { parentId: "root", publicId: "pubP" }),
+    veille,
+    node("base", { type: "database", parentId: "bases" }),
+    node("bases", { type: "folder" }),
+  );
+
+  it("ouvre aux moteurs la page cochée et ce qui est rangé dessous", () => {
+    expect(indexableUnder(site, "root", "root")).toBe(true);
+    expect(indexableUnder(site, "root", "sub")).toBe(true);
+  });
+
+  it("laisse hors des moteurs une publication non cochée, sous-pages comprises", () => {
+    const ferme = graphOf(node("root", { publicId: "pub" }), node("sub", { parentId: "root" }));
+    expect(indexableUnder(ferme, "root", "root")).toBe(false);
+    expect(indexableUnder(ferme, "root", "sub")).toBe(false);
+  });
+
+  it("n'ouvre pas une page publiée à part, lue sous l'adresse d'une autre", () => {
+    // Elle a sa propre adresse et sa propre case : ici ce serait un doublon.
+    expect(indexableUnder(site, "root", "veille")).toBe(false);
+    expect(indexableUnder(site, "root", "part")).toBe(false);
+    expect(indexableUnder(site, "veille", "veille")).toBe(true);
+  });
+
+  it("n'ouvre pas une base que seule une vue liée rend lisible", () => {
+    expect(indexableUnder(site, "root", "base")).toBe(false);
+  });
+});
+
+describe("pageDescription", () => {
+  it("reprend un texte court tel quel, espaces resserrés", () => {
+    expect(pageDescription("  Le wifi\n\nsous Mint. ")).toBe("Le wifi sous Mint.");
+  });
+
+  it("coupe un texte long entre deux mots", () => {
+    const text = pageDescription("mot, ".repeat(60))!;
+    expect(text.length).toBeLessThanOrEqual(156);
+    expect(text.endsWith("mot…")).toBe(true);
+  });
+
+  it("ne rend rien pour une page sans texte", () => {
+    expect(pageDescription(" \n ")).toBeNull();
   });
 });
 

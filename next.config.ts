@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  // Un robot reçoit les métadonnées dans le <head>, avant le corps : le noindex
+  // d'une page publiée (/p/*) ne doit pas dépendre d'un robot qui exécute le
+  // JavaScript. Remplace la liste de Next, qui omet Googlebot et les robots d'IA.
+  htmlLimitedBots:
+    /bot|crawl|spider|slurp|google|bingpreview|yandex|yeti|sogou|facebookexternalhit|facebookcatalog|whatsapp|skypeuripreview|tumblr|vkshare|quora link preview|ia_archiver|lighthouse/i,
   // Le service worker se relit à chaque visite : une version en cache
   // retarderait d'un jour toute correction (guide PWA de Next).
   async headers() {
@@ -18,8 +23,8 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         ],
       },
-      // Seule /veille est indexable : ses filtres et ses fiches montrent le même
-      // contenu à des centaines d'adresses. Un en-tête, parce que les
+      // /veille est indexable, pas ses variantes : filtres et fiches montrent le
+      // même contenu à des centaines d'adresses. Un en-tête, parce que les
       // métadonnées arrivent en flux à la fin du <body> (rendu dynamique).
       ...VITRINE_PARAMS.map((key) => ({
         source: "/veille",

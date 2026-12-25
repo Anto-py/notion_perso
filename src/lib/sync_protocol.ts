@@ -74,6 +74,7 @@ export function pageToSync(row: PageRow): SyncPage {
     publicId: row.publicId,
     shareIncludeSubpages: row.shareIncludeSubpages,
     shareClosed: row.shareClosed,
+    shareIndexable: row.shareIndexable,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     trashedAt: iso(row.trashedAt),
@@ -136,6 +137,7 @@ const PAGE_FIELDS: Record<keyof SyncPage, Check> = {
   publicId: orNull(isText),
   shareIncludeSubpages: isBool,
   shareClosed: isBool,
+  shareIndexable: isBool,
   createdAt: isDate,
   updatedAt: isDate,
   trashedAt: orNull(isDate),
@@ -194,7 +196,8 @@ const READERS = {
 // une empreinte (sync_client_plan.ts, baseHash) : sans cela, une ligne
 // intacte passait pour modifiée et le changement du serveur était perdu.
 const BASE_DEFAULTS: Partial<Record<SyncKind, Record<string, unknown>>> = {
-  page: { shareClosed: false, isBasesRoot: false, rootException: false }, // migrations 0011_ne_pas_partager, 0012_bases, 0013_exception_to_do
+  // migrations 0011_ne_pas_partager, 0012_bases, 0013_exception_to_do, 0016_moteurs
+  page: { shareClosed: false, isBasesRoot: false, rootException: false, shareIndexable: false },
 };
 
 export function withBaseDefaults(kind: SyncKind, base: unknown): unknown {

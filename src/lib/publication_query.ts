@@ -50,13 +50,14 @@ export const loadShareGraph = cache(async (): Promise<ShareGraph> => {
     parent_id: string | null;
     db_id: string | null;
     share_closed: boolean;
+    share_indexable: boolean;
     public_id: string | null;
     title: string;
     icon: string | null;
     links: string[] | null;
     opens: string[] | null;
   }>(sql`
-    SELECT p.id, p.type, p.parent_id, p.db_id, p.share_closed,
+    SELECT p.id, p.type, p.parent_id, p.db_id, p.share_closed, p.share_indexable,
       CASE WHEN p.share_enabled THEN p.public_id END AS public_id, p.title, p.icon,
       (SELECT array_agg(coalesce(x -> 'props' ->> 'pageId', x -> 'props' ->> 'databaseId', x ->> 'href') ORDER BY ord)
         FROM jsonb_path_query(p.body, ${LINK_PATH}::jsonpath) WITH ORDINALITY AS t(x, ord)) AS links,
@@ -74,6 +75,7 @@ export const loadShareGraph = cache(async (): Promise<ShareGraph> => {
         dbId: row.db_id,
         closed: row.share_closed,
         publicId: row.public_id,
+        indexable: row.share_indexable,
         title: row.title,
         icon: row.icon,
         links: linkTargets(row.links ?? []),
@@ -218,8 +220,8 @@ export type ShareRefusal = { ok: false; status: 409; error: string };
 // Publier tire un identifiant neuf ; republier après une dépublication en
 // tire un autre, l'ancien lien restant mort (choix d'Antonin du 2026-10-30).
 // Une page déjà publiée garde le sien. Une page exclue, ou rangée sous une
-// page exclue, ne se publie pas. updated_at inchangé : publier n'est pas
-// modifier.
+// page exclue, ne se publie pas. Une page tout juste publiée reste hors des
+// moteurs de recherche. updated_at inchangé : publier n'est pas modifier.
 export async function publishPage(page: Page): Promise<{ ok: true; publicId: string } | ShareRefusal> {
   if (page.shareEnabled && page.publicId) return { ok: true, publicId: page.publicId };
   const refused = publishError(page);
@@ -230,7 +232,7 @@ export async function publishPage(page: Page): Promise<{ ok: true; publicId: str
   const publicId = newToken();
   await db
     .update(pages)
-    .set({ shareEnabled: true, publicId, updatedAt: sql`${pages.updatedAt}` })
+    .set({ shareEnabled: true, publicId, shareIndexable: false, updatedAt: sql`${pages.updatedAt}` })
     .where(eq(pages.id, page.id));
   forgetPublicReach();
   return { ok: true, publicId };
@@ -239,7 +241,7 @@ export async function publishPage(page: Page): Promise<{ ok: true; publicId: str
 export async function unpublishPage(page: Page): Promise<void> {
   await db
     .update(pages)
-    .set({ shareEnabled: false, publicId: null, updatedAt: sql`${pages.updatedAt}` })
+    .set({ shareEnabled: false, publicId: null, shareIndexable: false, updatedAt: sql`${pages.updatedAt}` })
     .where(eq(pages.id, page.id));
   forgetPublicReach();
 }
@@ -265,6 +267,17 @@ export async function setShareClosed(page: Page, closed: boolean): Promise<{ ok:
   return { ok: true };
 }
 
+// Ouvre ou ferme la page publiée aux moteurs de recherche, avec ce qui est
+// rangé dessous (indexableUnder). updated_at inchangé, comme publier.
+export async function setShareIndexable(page: Page, indexable: boolean): Promise<{ ok: true } | ShareRefusal> {
+  if (!page.shareEnabled) return { ok: false, status: 409, error: "Cette page n'est pas publiée." };
+  await db
+    .update(pages)
+    .set({ shareIndexable: indexable, updatedAt: sql`${pages.updatedAt}` })
+    .where(eq(pages.id, page.id));
+  return { ok: true };
+}
+
 export type PrivateLink = { row: TreeRow; path: string[]; excluded: boolean };
 
 type Named = { id: string; title: string };
@@ -279,6 +292,8 @@ const named = (node: ShareNode): Named => ({ id: node.id, title: node.title });
 export type ShareState = {
   type: ShareNode["type"];
   publicId: string | null;
+  // Page publiée visible dans les moteurs de recherche.
+  indexable: boolean;
   // Exclusion posée sur la page elle-même.
   closed: boolean;
   // L'ancêtre qui exclut la page, quand ce n'est pas elle.
@@ -321,6 +336,7 @@ export async function shareState(page: Page): Promise<ShareState> {
   return {
     type: page.type,
     publicId,
+    indexable: publicId !== null && page.shareIndexable,
     closed: page.shareClosed,
     closedBy: ancestor ? { id: ancestor.id, title: ancestor.title } : null,
     sharedBy: sharer && !ancestor ? { id: sharer.id, title: sharer.title } : null,

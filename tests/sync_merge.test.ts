@@ -31,6 +31,7 @@ function page(over: Partial<SyncPage> = {}): SyncPage {
     publicId: null,
     shareIncludeSubpages: true,
     shareClosed: false,
+    shareIndexable: false,
     createdAt: T0,
     updatedAt: T0,
     trashedAt: null,
@@ -91,6 +92,14 @@ describe("mergePage : champs", () => {
     const web = page({ shareEnabled: true, publicId: "lien_web", updatedAt: T_WEB });
     const merged = mergePage(base, mac, web).page;
     expect([merged.shareEnabled, merged.publicId, merged.shareClosed]).toEqual([true, "lien_web", false]);
+  });
+
+  it("dépublier d'un côté emporte la case des moteurs cochée de l'autre", () => {
+    const base = page({ shareEnabled: true, publicId: "lien" });
+    const mac = page({ shareEnabled: true, publicId: "lien", shareIndexable: true, updatedAt: T_MAC });
+    const web = page({ updatedAt: T_WEB });
+    const merged = mergePage(base, mac, web).page;
+    expect([merged.shareEnabled, merged.publicId, merged.shareIndexable]).toEqual([false, null, false]);
   });
 
   it("sans base commune, tout écart compte comme un conflit", () => {

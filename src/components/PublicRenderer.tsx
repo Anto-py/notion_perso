@@ -10,7 +10,7 @@ import { linksForValues, listEntries } from "@/lib/databases";
 import { faviconHref } from "@/lib/icons";
 import { fillRollups, fillTwins } from "@/lib/relation_query";
 import { getPage } from "@/lib/pages";
-import { publicationOf, publicHref } from "@/lib/publication";
+import { indexableUnder, pageDescription, publicationOf, publicHref } from "@/lib/publication";
 import { listChildren, resolvePublication, type Publication } from "@/lib/publication_query";
 import { getSetting } from "@/lib/settings";
 import { ReadOnlyPage, type ReadOnlyReach } from "./ReadOnlyPage";
@@ -40,8 +40,13 @@ export async function publicMetadata(params: PublicParams): Promise<Metadata> {
   const { publicId, pageId } = await params;
   const found = await resolve(publicId, pageId);
   if (!found) return { title: `Contenu indisponible · ${await siteName()}`, robots: { index: false } };
+  // Hors des moteurs tant que la case du panneau « Partager » n'est pas cochée.
+  const indexable = indexableUnder(found.graph, found.root.id, found.page.id);
+  const description = indexable ? pageDescription(found.page.bodyText) : null;
   return {
     title: `${found.page.title || "Sans titre"} · ${await siteName()}`,
+    ...(indexable ? {} : { robots: { index: false } }),
+    ...(description ? { description } : {}),
     icons: { icon: faviconHref(found.page.icon, found.page.type) },
   };
 }

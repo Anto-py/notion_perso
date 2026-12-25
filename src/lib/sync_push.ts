@@ -116,7 +116,7 @@ async function writePage(tx: Tx, input: SyncPage, previous: typeof pages.$inferS
   }
   if (row.publicId) {
     const [other] = await tx.select({ id: pages.id }).from(pages).where(and(eq(pages.publicId, row.publicId), ne(pages.id, row.id)));
-    if (other) row = { ...row, publicId: null, shareEnabled: false };
+    if (other) row = { ...row, publicId: null, shareEnabled: false, shareIndexable: false };
   }
 
   let dbConfig = null;
@@ -151,6 +151,7 @@ async function writePage(tx: Tx, input: SyncPage, previous: typeof pages.$inferS
     publicId: row.publicId,
     shareIncludeSubpages: row.shareIncludeSubpages,
     shareClosed: row.shareClosed,
+    shareIndexable: row.shareIndexable,
     createdAt: new Date(row.createdAt),
     // Explicite : sans lui, $onUpdate de Drizzle mettrait l'heure du serveur,
     // et la fusion suivante ne saurait plus quelle version est la plus récente.

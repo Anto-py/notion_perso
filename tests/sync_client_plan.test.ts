@@ -42,6 +42,7 @@ function page(over: Partial<SyncPage> = {}): SyncPage {
     publicId: null,
     shareIncludeSubpages: true,
     shareClosed: false,
+    shareIndexable: false,
     createdAt: T0,
     updatedAt: T0,
     trashedAt: null,

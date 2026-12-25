@@ -240,6 +240,7 @@ async function writePage(tx: Tx, row: SyncPage, properties: Map<string, Property
     publicId: row.publicId,
     shareIncludeSubpages: row.shareIncludeSubpages,
     shareClosed: row.shareClosed,
+    shareIndexable: row.shareIndexable,
     createdAt: new Date(row.createdAt),
     updatedAt: new Date(row.updatedAt),
     trashedAt: row.trashedAt ? new Date(row.trashedAt) : null,
